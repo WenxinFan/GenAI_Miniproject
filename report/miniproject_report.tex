@@ -1,0 +1,77 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\title{OFT-Based Subject-Driven Generation of \textit{Da Beng Gou}}
+\author{Wenxin Fan 1155253172}
+\date{March 22,2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Project repository:} \url{https://github.com/WenxinFan/GenAI_Miniproject}
+
+\section{Introduction}
+In this mini-project, I used Orthogonal Finetuning (OFT), a parameter-efficient method proposed for downstream adaptation of diffusion models. The base generator is Stable Diffusion v1.5, whose latent-diffusion architecture comes from Latent Diffusion Models.
+
+\section{Dataset}
+The target subject is a plush dog toy named \textit{Da Beng Gou} (nickname: \textit{Benben}). The character is based on the image of a Chinese local dog and is also a virtual Internet character. I chose it because I personally like this dog very much. The training set mixes several of my own real photos with some additional Internet user-shared photos of the same character. The goal is to learn a new identifier token, \texttt{benben}, so that the model can generate this specific plush toy in unseen scenes. The training set contains 10 images of the same subject (image resolution: 256x256). The curated images include
+\begin{itemize}[leftmargin=1.5em]
+    \item outdoor grass scenes,
+    \item yellow and pink flower scenes,
+    \item green-leaf close-ups,
+    \item an indoor handheld close-up,
+    \item costume or accessory variations, including a blue scarf, a straw hat, and a red fast-food uniform,
+    \item a stylized hot-air-balloon scene.
+\end{itemize}
+
+This dataset is small but visually diverse. Such diversity is useful for learning multiple views of the same character, but it also creates a trade-off: the model may confuse the core subject identity with incidental accessories or scene layouts. 
+
+\section{Method and Setup}
+I finetuned \texttt{runwayml/stable-diffusion-v1-5} with OFT. The training configuration used in the final run was:
+\begin{itemize}[leftmargin=1.5em]
+    \item OFT rank: \texttt{r=8}
+    \item Batch size: 1
+    \item Gradient accumulation: 1
+    \item Learning rate: \(1\times 10^{-4}\)
+    \item Maximum steps: 1000
+\end{itemize}
+
+The four saved validation prompts were:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \texttt{a photo of benben on a beach at sunset}
+    \item \texttt{a photo of benben in a flower garden}
+    \item \texttt{a photo of benben reading in a library}
+    \item \texttt{a photo of benben sitting on a wooden table in warm indoor light}
+\end{enumerate}
+
+\section{Results}
+\subsection{Training Loss Curve}
+The training loss curve in Figure~\ref{fig:loss} shows a noisy but generally downward trend. The loss curve does not show a clear elbow point, which suggests that the model is still optimizing the reconstruction objective even at later steps. However, the qualitative outputs show that lower loss does not automatically imply better prompt fidelity or better overall sample quality.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{../outputs/oft-plush-dog/loss_curve.png}
+    \caption{Training loss curve from the saved 1000-step run.}
+    \label{fig:loss}
+\end{figure}
+
+\subsection{Qualitative Checkpoint Comparison}
+Figure~\ref{fig:progress} summarizes all saved validation checkpoints in the output folder: steps 10, 200, 400, 600, 800, and 1000. The progression shows a clear improvement in subject identity over time, but it also reveals increasing prompt drift and overfitting symptoms in later checkpoints. At the earliest checkpoint, the model has not learned the personalized plush identity. For all prompts, it still generates realistic dogs rather than the target toy. By step 200, the model begins to capture the orange plush appearance and toy-like shape of Da Beng Gou. However, there are still clear problems: duplicated subjects appear, scene composition becomes cluttered, and prompt control is weak. At step 800, the subject identity becomes stronger. P2 in particular shows a very consistent plush toy face, color, and silhouette. However, the model also starts to overfit. The beach prompt loses environmental richness and becomes a simpler single toy on sand. The final checkpoint further strengthens identity, but the drawbacks become even clearer. P1 drifts away from the requested beach-at-sunset setting and instead becomes a grass-field image, which is a strong sign of prompt drift. P3 no longer looks like a convincing library-reading scene; instead, it becomes a toy posed on wooden slices. Therefore, the final checkpoint is not the best one despite having lower loss than earlier stages. In conclusion, \textbf{step 800 appears to be the best checkpoint overall}, while \textbf{step 1000 gives the lower loss but also the strongest prompt drift}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../outputs/oft-plush-dog/progress_grid_5steps.png}
+    \caption{Saved validation images at steps 10, 200, 400, 600, 800, and 1000. P1: beach at sunset; P2: flower garden; P3: reading in a library; P4: sitting on a wooden table in warm indoor light.}
+    \label{fig:progress}
+\end{figure}
+
+\end{document}

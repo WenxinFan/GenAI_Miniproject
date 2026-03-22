@@ -1,0 +1,21 @@
+.DS_Store
+
+# Editor settings
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# LaTex build artifacts
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Training outputs and model weights
+outputs/oft-plush-dog/checkpoint-*/
+outputs/oft-plush-dog/final/
+

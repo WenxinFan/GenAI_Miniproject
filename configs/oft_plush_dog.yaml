@@ -1,0 +1,65 @@
+project_name: oft-plush-dog
+instance_token: sksdog
+class_name: plush dog toy
+initializer_token: dog
+
+data:
+  image_dir: data/plush_dog/images
+  caption_dir: data/plush_dog/captions
+  metadata_path: data/plush_dog/metadata.csv
+  resolution: 256
+  center_crop: true
+
+model:
+  pretrained_model_name_or_path: runwayml/stable-diffusion-v1-5
+  revision: null
+  dtype: fp16
+
+training:
+  output_dir: outputs/oft-plush-dog
+  seed: 42
+  train_batch_size: 2
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-4
+  max_train_steps: 1000
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_weight_decay: 1.0e-2
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+  checkpointing_steps: 200
+  validation_steps: 200
+  num_workers: 0
+
+oft:
+  r: 8
+  oft_block_size: 0
+  module_dropout: 0.0
+  coft: false
+  text_encoder_target_modules:
+    - k_proj
+    - q_proj
+    - v_proj
+    - out_proj
+    - fc1
+    - fc2
+  unet_target_modules:
+    - proj_in
+    - proj_out
+    - to_k
+    - to_q
+    - to_v
+    - to_out.0
+    - ff.net.0.proj
+    - ff.net.2
+
+evaluation:
+  prompt_file: scripts/sample_prompts.txt
+  num_inference_steps: 30
+  guidance_scale: 7.5
+  num_validation_images: 4
+
+notes:
+  - Start with 8-15 clean images of the same plush dog.
+  - For the first experiment, avoid mixing too many costume-heavy variants.
+  - Compare samples before and after finetuning using the same prompts.

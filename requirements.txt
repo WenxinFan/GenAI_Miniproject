@@ -1,0 +1,12 @@
+torch>=2.1
+torchvision>=0.16
+diffusers==0.36.0
+transformers>=4.46,<4.58
+accelerate==1.10.1
+peft==0.17.1
+datasets
+Pillow
+PyYAML
+pandas
+matplotlib
+safetensors
